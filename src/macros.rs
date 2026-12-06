@@ -75,6 +75,14 @@ mod tests {
     }
 
     #[test]
+    fn vec_with_type_and_zero_capacity() {
+        let vec = vec![i32; 0];
+        assert_eq!(vec.capacity(), 0);
+        assert!(vec.is_empty());
+        assert!(vec.is_full());
+    }
+
+    #[test]
     fn vec_with_type_and_capacity_constant() {
         const CAPACITY: usize = 10;
         let vec = vec![i32; CAPACITY];
@@ -144,6 +152,15 @@ mod tests {
         let vec = vec![i32; 10; 0];
         assert_eq!(vec.capacity(), 10);
         assert!(vec.is_empty());
+        assert_eq!(vec.as_slice(), &[]);
+    }
+
+    #[test]
+    fn vec_with_zero_capacity_and_zero_length() {
+        let vec = vec![i32; 0; 0];
+        assert_eq!(vec.capacity(), 0);
+        assert!(vec.is_empty());
+        assert!(vec.is_full());
         assert_eq!(vec.as_slice(), &[]);
     }
 
