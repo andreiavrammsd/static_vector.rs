@@ -7,6 +7,11 @@ all: test fmt lint build-doc examples
 test:
 	cargo test
 
+miri:
+	cargo +nightly miri test --lib
+	MIRIFLAGS="-Zmiri-tree-borrows" cargo +nightly miri test --lib
+	cargo +nightly miri test --doc
+
 fmt:
 	cargo +nightly fmt --all -- --check || (cargo +nightly fmt --all && exit 1)
 
@@ -63,6 +68,9 @@ dev:
 	# Usage: bacon
 	echo Installing bacon...
 	cargo install --locked bacon
+
+	# https://github.com/rust-lang/miri
+	rustup +nightly component add miri
 
 deny-commit-on-master:
 ifeq ($(shell git symbolic-ref --short HEAD),master)
