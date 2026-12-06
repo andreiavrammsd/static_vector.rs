@@ -9,7 +9,7 @@ documentation = "https://andreiavrammsd.github.io/static_vector.rs"
 readme = "README.md"
 repository = "https://github.com/andreiavrammsd/static_vector.rs"
 license = "MIT"
-keywords = ["vector"]
+keywords = ["vector", "no-heap", "no_std", "embedded", "data-structure"]
 categories = ["data-structures", "no-std"]
 publish = true
 
