@@ -6,21 +6,17 @@
 [![documentation](https://github.com/andreiavrammsd/static_vector.rs/workflows/DOC/badge.svg)](https://andreiavrammsd.github.io/static_vector.rs/)
 [![license](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-A no-std, stack-allocated vector with fixed capacity and dynamic length: `static_vector::Vec::<T, CAPACITY>`.
+A no-std, dependency-free, stack-allocated vector with fixed capacity and dynamic length: `static_vector::Vec::<T, CAPACITY>`.
 
-[`Vec`] stores elements on the stack using a fixed-size array without heap allocations.
+[`Vec`] stores elements on the stack using a fixed-size array with no allocations.
 
-Aims to be suitable for low-level projects and to have an API as safe and explicit as possible.
-The goal is to allocate only when needed. When first constructed, the vector will not allocate.
-
-> **Note:** It's a learning project, so there are no guarantees.
+It's suitable for low-level projects and provides an API that is as safe and explicit as possible.
 
 ## Features
 
 - No heap allocation (`#![no_std]` compatible)
-- Supports iteration, mutable access, clearing, resizing
+- Supports iteration, mutable access, clearing, resizing, zero-capacity
 - Compile-time enforced capacity
-- Supports zero-capacity vectors
 
 ## Requirements
 - `T: Default` only if [`Vec::set_len()`] is used
@@ -39,10 +35,8 @@ All operations are O(1) except:
 ## Add to project
 
 ```bash
-cargo add static_vector --git https://github.com/andreiavrammsd/static_vector.rs
+cargo add static_vector
 ```
-
-This crate is not published on [crates.io](https://crates.io/).
 
 ## Example
 

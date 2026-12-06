@@ -1,4 +1,4 @@
-name: FUZZ
+name: Fuzz
 
 on:
   push:

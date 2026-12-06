@@ -1,11 +1,11 @@
-name: DOC
+name: Documentation
 
 on:
   push:
     branches:
       - master
     tags:
-      - "*"
+      - "v*"
   pull_request:
 
 env:
@@ -16,7 +16,7 @@ permissions:
   actions: read
 
 jobs:
-  publish:
+  documentation:
     runs-on: ubuntu-latest
     permissions:
       contents: write

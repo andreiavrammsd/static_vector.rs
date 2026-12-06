@@ -1,34 +1,17 @@
 [package]
 name = "static_vector"
-version = "0.5.0"
+version = "0.6.2"
 authors = ["Andrei Avram"]
 rust-version = "1.85.1"
 edition = "2024"
-description = "A no-std, stack-allocated vector with fixed capacity and dynamic length"
+description = "A no-std, dependency-free, stack-allocated vector with fixed capacity and dynamic length"
 documentation = "https://andreiavrammsd.github.io/static_vector.rs"
 readme = "README.md"
 repository = "https://github.com/andreiavrammsd/static_vector.rs"
 license = "MIT"
 keywords = ["vector"]
 categories = ["data-structures", "no-std"]
-publish = false
-
-[profile.dev]
-overflow-checks = true
-lto = false
-panic = "unwind"
-opt-level = 0
-incremental = true
-
-[profile.release]
-codegen-units = 1
-overflow-checks = true
-debug = "full"
-lto = true
-panic = "abort"
-opt-level = "s"
-split-debuginfo = "packed"
-strip = "symbols"
+publish = true
 
 [profile.bench]
 lto = "thin"
