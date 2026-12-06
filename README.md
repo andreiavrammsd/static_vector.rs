@@ -20,9 +20,9 @@ The goal is to allocate only when needed. When first constructed, the vector wil
 - No heap allocation (`#![no_std]` compatible)
 - Supports iteration, mutable access, clearing, resizing
 - Compile-time enforced capacity
+- Supports zero-capacity vectors
 
 ## Requirements
-- `CAPACITY` > 0, otherwise [`Vec::new()`] panics 
 - `T: Default` only if [`Vec::set_len()`] is used
 
 ## Complexity

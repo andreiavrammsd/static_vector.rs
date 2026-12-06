@@ -900,6 +900,15 @@ mod tests {
     }
 
     #[test]
+    fn default_with_capacity_zero() {
+        let vec = Vec::<i32, 0>::default();
+        assert!(vec.is_empty());
+        assert!(vec.is_full());
+        assert_eq!(vec.capacity(), 0);
+        assert_eq!(vec.len(), 0);
+    }
+
+    #[test]
     fn capacity() {
         let mut vec = Vec::<i32, 3>::new();
         assert_eq!(vec.capacity(), 3);
