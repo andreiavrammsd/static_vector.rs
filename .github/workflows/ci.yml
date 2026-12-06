@@ -24,27 +24,22 @@ jobs:
             os: ubuntu-latest
             profile: dev
             toolchain: 1.85.1
-            compile_tests: true
           - name: ubuntu-latest, dev, stable
             os: ubuntu-latest
             profile: dev
             toolchain: stable
-            compile_tests: false
           - name: ubuntu-latest, release, stable
             os: ubuntu-latest
             profile: release
             toolchain: stable
-            compile_tests: false
           - name: windows-latest, release, stable
             os: windows-latest
             profile: release
             toolchain: stable
-            compile_tests: false
           - name: macos-latest, release, stable
             os: macos-latest
             profile: release
             toolchain: stable
-            compile_tests: false
 
     runs-on: ${{ matrix.os }}
 
@@ -66,8 +61,6 @@ jobs:
           toolchain: ${{ matrix.toolchain }}
 
       - run: cargo test --profile ${{ matrix.profile }}
-      - if: matrix.compile_tests
-        run: cargo test --profile ${{ matrix.profile }}
 
   miri:
     runs-on: ubuntu-latest
