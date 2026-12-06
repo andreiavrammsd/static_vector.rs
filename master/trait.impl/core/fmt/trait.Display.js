@@ -1,5 +1,5 @@
 (function() {
-    const implementors = Object.fromEntries([["static_vector",[["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/1.100.0/core/fmt/trait.Display.html\" title=\"trait core::fmt::Display\">Display</a> for <a class=\"struct\" href=\"static_vector/struct.CapacityError.html\" title=\"struct static_vector::CapacityError\">CapacityError</a>",0]]]]);
+    const implementors = Object.fromEntries([["static_vector",[["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/1.100.1/core/fmt/trait.Display.html\" title=\"trait core::fmt::Display\">Display</a> for <a class=\"struct\" href=\"static_vector/struct.CapacityError.html\" title=\"struct static_vector::CapacityError\">CapacityError</a>",0]]]]);
     if (window.register_implementors) {
         window.register_implementors(implementors);
     } else {
