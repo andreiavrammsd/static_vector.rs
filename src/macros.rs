@@ -23,8 +23,8 @@
 ///
 /// # Panics
 ///
-/// Panics if the specified capacity is zero, or the number of provided values exceeds the capacity,
-/// or the requested length is greater than the capacity.
+/// - `vec![CAPACITY; value1, ..., valueN]` panics if the number of values exceeds `CAPACITY`.
+/// - `vec![Type; CAPACITY; Length]` panics if `Length` is greater than `CAPACITY`.
 ///
 /// # Examples
 ///
@@ -33,7 +33,7 @@
 /// let vec = vec![u8; 4]; // Empty vector with capacity 4
 /// let vec = vec![1, 2, 3]; // Vector with 3 elements
 /// let vec = vec![4; 1, 2]; // Vector with capacity 4, initialized with 2 elements
-/// let vec = vec![u16; 8; 5]; // Vector with capacity 8, length set to 5, initialized with zeros
+/// let vec = vec![u16; 8; 5]; // Vector with capacity 8, length set to 5, initialized with default values
 /// ```
 macro_rules! vec {
     ($type:ty; $capacity:expr) => {
