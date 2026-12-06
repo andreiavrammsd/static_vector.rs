@@ -38,11 +38,13 @@ values.</li>
 </li>
 </ul>
 <h2 id="panics"><a class="doc-anchor" href="#panics">§</a>Panics</h2>
-<p>Panics if the specified capacity is zero, or the number of provided values exceeds the capacity,
-or the requested length is greater than the capacity.</p>
+<ul>
+<li><code>vec![CAPACITY; value1, ..., valueN]</code> panics if the number of values exceeds <code>CAPACITY</code>.</li>
+<li><code>vec![Type; CAPACITY; Length]</code> panics if <code>Length</code> is greater than <code>CAPACITY</code>.</li>
+</ul>
 <h2 id="examples"><a class="doc-anchor" href="#examples">§</a>Examples</h2>
 <div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>static_vector::vec;
 <span class="kw">let </span>vec = <span class="macro">vec!</span>[u8; <span class="number">4</span>]; <span class="comment">// Empty vector with capacity 4
 </span><span class="kw">let </span>vec = <span class="macro">vec!</span>[<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>]; <span class="comment">// Vector with 3 elements
 </span><span class="kw">let </span>vec = <span class="macro">vec!</span>[<span class="number">4</span>; <span class="number">1</span>, <span class="number">2</span>]; <span class="comment">// Vector with capacity 4, initialized with 2 elements
-</span><span class="kw">let </span>vec = <span class="macro">vec!</span>[u16; <span class="number">8</span>; <span class="number">5</span>]; <span class="comment">// Vector with capacity 8, length set to 5, initialized with zeros</span></code></pre></div></div></details></section></div></main></body></html>
+</span><span class="kw">let </span>vec = <span class="macro">vec!</span>[u16; <span class="number">8</span>; <span class="number">5</span>]; <span class="comment">// Vector with capacity 8, length set to 5, initialized with default values</span></code></pre></div></div></details></section></div></main></body></html>
