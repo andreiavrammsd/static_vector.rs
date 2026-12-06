@@ -33,10 +33,6 @@ pub struct Vec<T, const CAPACITY: usize> {
 
 impl<T, const CAPACITY: usize> Default for Vec<T, CAPACITY> {
     /// Creates an empty [`Vec`]. Equivalent to [`Vec::new()`].
-    ///
-    /// # Panics
-    ///
-    /// Panics if `CAPACITY == 0`. Zero-capacity vectors are not supported.
     #[inline]
     fn default() -> Self {
         Self::new()
@@ -46,24 +42,16 @@ impl<T, const CAPACITY: usize> Default for Vec<T, CAPACITY> {
 impl<T, const CAPACITY: usize> Vec<T, CAPACITY> {
     /// Creates a new empty [`Vec`] with maximum `CAPACITY` elements of type `T`.
     ///
-    /// # Panics
-    ///
-    /// Panics if `CAPACITY == 0`. Zero-capacity vectors are not supported.
-    ///
     /// # Example
     ///
     /// ```rust
     /// use static_vector::Vec;
     ///
     /// let mut vec = Vec::<i32, 20>::new();
-    /// vec.as_mut_slice().fill(0);
-    /// // now vec has length 20 and all elements are zero
     /// ```
     #[must_use]
     #[inline]
     pub const fn new() -> Self {
-        assert!(CAPACITY > 0, "CAPACITY must be greater than 0");
-
         // SAFETY: The elements in the array are not accessed before being initialized.
         let data = unsafe { MaybeUninit::<[MaybeUninit<T>; CAPACITY]>::uninit().assume_init() };
         Self { data, length: 0 }
@@ -567,8 +555,9 @@ impl<T, const CAPACITY: usize> Vec<T, CAPACITY> {
     #[must_use]
     #[inline]
     pub const fn as_slice(&self) -> &[T] {
-        // SAFETY: A correct length is used to avoid accessing uninitialized elements.
-        unsafe { slice::from_raw_parts(self.data[0].as_ptr(), self.len()) }
+        // SAFETY: elements `0..self.length` are initialized, and the pointer is derived
+        // from the whole array, so it is valid for `self.length` elements.
+        unsafe { slice::from_raw_parts(self.data.as_ptr().cast::<T>(), self.len()) }
     }
 
     /// Returns a mutable slice of the entire vector.
@@ -589,8 +578,8 @@ impl<T, const CAPACITY: usize> Vec<T, CAPACITY> {
     #[must_use]
     #[inline]
     pub const fn as_mut_slice(&mut self) -> &mut [T] {
-        // SAFETY: A correct length is used to avoid accessing uninitialized elements.
-        unsafe { slice::from_raw_parts_mut(self.data[0].as_mut_ptr(), self.len()) }
+        // SAFETY: same as `as_slice`.
+        unsafe { slice::from_raw_parts_mut(self.data.as_mut_ptr().cast::<T>(), self.len()) }
     }
 
     /// Inserts elements of given slice at the end of the vector.
@@ -761,9 +750,9 @@ pub struct Iter<'a, T> {
 }
 
 impl<'a, T> Iter<'a, T> {
-    /// Creates immutable iterator.
+    /// Creates an immutable iterator.
     #[inline]
-    pub const fn new(data: &'a [MaybeUninit<T>], size: usize) -> Self {
+    pub(crate) const fn new(data: &'a [MaybeUninit<T>], size: usize) -> Self {
         Self { data, size, index: 0 }
     }
 }
@@ -805,9 +794,9 @@ pub struct IterMut<'a, T> {
 }
 
 impl<'a, T> IterMut<'a, T> {
-    /// Creates mutable iterator.
+    /// Creates a mutable iterator.
     #[inline]
-    pub const fn new(data: &'a mut [MaybeUninit<T>], size: usize) -> Self {
+    pub(crate) const fn new(data: &'a mut [MaybeUninit<T>], size: usize) -> Self {
         Self { data, size, index: 0 }
     }
 }
@@ -839,26 +828,6 @@ impl<'a, T: 'a, const CAPACITY: usize> IntoIterator for &'a mut Vec<T, CAPACITY>
     }
 }
 
-/// Compile-time guarantees
-///
-/// Zero capacity is rejected when `new()` is evaluated in a const context:
-///
-/// ```compile_fail,E0080
-/// use static_vector::Vec;
-///
-/// const _: Vec<i32, 0> = Vec::new();
-/// ```
-///
-/// The same code with a non-zero capacity compiles:
-///
-/// ```
-/// use static_vector::Vec;
-///
-/// const _: Vec<i32, 1> = Vec::new();
-/// ```
-#[cfg(doctest)]
-mod compile_fail_tests {}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -888,9 +857,34 @@ mod tests {
     }
 
     #[test]
-    #[should_panic(expected = "CAPACITY must be greater than 0")]
     fn new_with_capacity_zero() {
-        let _ = Vec::<i32, 0>::new();
+        let mut vec = Vec::<i32, 0>::new();
+        assert_eq!(vec.capacity(), 0);
+        assert_eq!(vec.len(), 0);
+        assert!(vec.is_empty());
+        assert!(vec.is_full());
+        assert!(vec.push(1).is_err());
+        vec.clear();
+        assert!(matches!(vec.set_len(1), Err(CapacityError)));
+        assert!(vec.set_len(0).is_ok());
+        assert!(vec.first().is_none());
+        assert!(vec.first_mut().is_none());
+        assert!(vec.last().is_none());
+        assert!(vec.last_mut().is_none());
+        assert!(vec.get(0).is_none());
+        assert!(vec.get_mut(0).is_none());
+        assert!(vec.pop().is_none());
+        assert!(vec.pop_if(|_| true).is_none());
+        assert!(vec.iter().next().is_none());
+        assert!(vec.iter_mut().next().is_none());
+        assert_eq!(vec.as_slice(), []);
+        assert_eq!(vec.as_mut_slice(), []);
+        assert!(matches!(vec.extend_from_slice(&[1]), Err(CapacityError)));
+        assert!(vec.append(&mut Vec::<i32, 0>::new()).is_ok());
+        assert!(vec.append(&mut Vec::<i32, 1>::new()).is_ok());
+        let mut other = Vec::<i32, 1>::new();
+        assert!(other.push(1).is_ok());
+        assert!(matches!(vec.append(&mut other), Err(CapacityError)));
     }
 
     #[test]
@@ -903,12 +897,6 @@ mod tests {
         assert_eq!(vec.as_slice(), []);
         assert_eq!(vec.as_mut_slice(), []);
         assert_eq!(DEFAULTS.get(), 0);
-    }
-
-    #[test]
-    #[should_panic(expected = "CAPACITY must be greater than 0")]
-    fn default_with_capacity_zero() {
-        let _ = Vec::<i32, 0>::default();
     }
 
     #[test]

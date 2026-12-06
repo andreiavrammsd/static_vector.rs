@@ -83,12 +83,6 @@ mod tests {
     }
 
     #[test]
-    #[should_panic(expected = "CAPACITY must be greater than 0")]
-    fn vec_with_type_and_capacity_zero() {
-        let _ = vec![i32; 0];
-    }
-
-    #[test]
     fn vec_with_one_element() {
         let vec = vec![999];
         assert_eq!(vec.capacity(), 1);

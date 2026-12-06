@@ -24,27 +24,22 @@ jobs:
             os: ubuntu-latest
             profile: dev
             toolchain: 1.85.1
-            compile_tests: true
           - name: ubuntu-latest, dev, stable
             os: ubuntu-latest
             profile: dev
             toolchain: stable
-            compile_tests: false
           - name: ubuntu-latest, release, stable
             os: ubuntu-latest
             profile: release
             toolchain: stable
-            compile_tests: false
           - name: windows-latest, release, stable
             os: windows-latest
             profile: release
             toolchain: stable
-            compile_tests: false
           - name: macos-latest, release, stable
             os: macos-latest
             profile: release
             toolchain: stable
-            compile_tests: false
 
     runs-on: ${{ matrix.os }}
 
@@ -59,15 +54,39 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.toml') }}-${{ matrix.profile }}
+          key: ${{ runner.os }}-cargo-test-${{ hashFiles('**/Cargo.toml') }}-${{ matrix.profile }}
 
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
         with:
           toolchain: ${{ matrix.toolchain }}
 
       - run: cargo test --profile ${{ matrix.profile }}
-      - if: matrix.compile_tests
-        run: cargo test --profile ${{ matrix.profile }}
+
+  miri:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-miri-${{ hashFiles('**/Cargo.toml') }}
+
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: nightly
+          components: miri
+
+      - run: cargo +nightly miri test --lib
+      - run: cargo +nightly miri test --lib
+        env:
+          MIRIFLAGS: -Zmiri-tree-borrows
+      - run: cargo +nightly miri test --doc
 
   format:
     runs-on: ubuntu-latest
@@ -158,7 +177,7 @@ jobs:
 
   gate:
     name: gate
-    needs: [test, format, clippy, coverage, examples]
+    needs: [test, miri, format, clippy, coverage, examples]
     if: ${{ always() }}
     runs-on: ubuntu-slim
     permissions: {}
