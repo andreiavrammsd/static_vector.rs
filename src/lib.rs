@@ -6,7 +6,7 @@
 mod macros;
 
 use core::mem::MaybeUninit;
-use core::{cmp, error, fmt, slice};
+use core::{cmp, error, fmt, ptr, slice};
 
 /// Error for when the vector is full or the requested operation would need more space than the
 /// capacity.
@@ -220,6 +220,11 @@ impl<T, const CAPACITY: usize> Vec<T, CAPACITY> {
     /// # Errors
     ///
     /// Returns [`CapacityError`] if `new_length` exceeds the vector's fixed capacity.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `T::default()` or an element's destructor panics, and aborts the program if a
+    /// second destructor panics while the remaining elements are being dropped.
     ///
     /// # Example
     ///
@@ -696,13 +701,13 @@ impl<T, const CAPACITY: usize> Vec<T, CAPACITY> {
     /// scope. E.g.: when the vector is going out of scope, when methods such as
     /// [`Vec::clear()`] and [`Vec::set_len()`] are called.
     fn drop_range(&mut self, from: usize, to: usize) {
-        for element in &mut self.data[from..to] {
-            // SAFETY:
-            // - The element is within `self.data`.
-            // - The element has been initialized.
-            unsafe {
-                element.assume_init_drop();
-            }
+        let range = &mut self.data[from..to];
+        let slice = ptr::slice_from_raw_parts_mut(range.as_mut_ptr().cast::<T>(), range.len());
+
+        // SAFETY: Every element in `slice` is initialized, and none of them
+        // is read or dropped again after this call.
+        unsafe {
+            ptr::drop_in_place(slice);
         }
     }
 }
@@ -1169,14 +1174,17 @@ mod tests {
         PANIC_DROPS.set(0);
         PANIC_ON_DROP.set(true);
 
-        let result = catch_unwind(AssertUnwindSafe(|| {
-            let mut vec = Vec::<PanicOnDrop, 2>::new();
-            vec.set_len(2).unwrap();
-            vec.set_len(1).unwrap();
-        }));
+        let mut vec = Vec::<PanicOnDrop, 5>::new();
+        vec.set_len(5).unwrap();
+
+        let result = catch_unwind(AssertUnwindSafe(|| vec.set_len(1)));
 
         assert!(result.is_err());
-        assert_eq!(PANIC_DROPS.get(), 2);
+        assert_eq!(vec.len(), 1);
+        assert_eq!(PANIC_DROPS.get(), 4); // all removed elements were dropped
+
+        drop(vec);
+        assert_eq!(PANIC_DROPS.get(), 5); // each element was dropped once
     }
 
     #[test]
